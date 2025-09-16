@@ -8,8 +8,11 @@ const TEMPLATE_PATHS = [
   "src/app/api/tasks",
   "src/app/tasks",
   "src/app/page.tsx",
+  "src/app/layout.tsx",
   "src/components/marketing",
+  "src/components/navigation",
   "src/features/tasks",
+  "src/hooks/useDisclosure.ts",
 ];
 
 const PLACEHOLDER_PAGE = `export default function HomePage() {
@@ -23,6 +26,55 @@ const PLACEHOLDER_PAGE = `export default function HomePage() {
   );
 }
 `;
+
+const PLACEHOLDER_LAYOUT = [
+  'import type { Metadata } from "next";',
+  'import { Geist, Geist_Mono } from "next/font/google";',
+  'import { siteConfig } from "@/config/site";',
+  'import AppProviders from "./providers";',
+  'import "./globals.css";',
+  '',
+  'const geistSans = Geist({',
+  '  variable: "--font-geist-sans",',
+  '  subsets: ["latin"],',
+  '});',
+  '',
+  'const geistMono = Geist_Mono({',
+  '  variable: "--font-geist-mono",',
+  '  subsets: ["latin"],',
+  '});',
+  '',
+  'export const metadata: Metadata = {',
+  '  title: {',
+  '    default: siteConfig.name,',
+  '    template: `%s | ${siteConfig.name}`,',
+  '  },',
+  '  description: siteConfig.description,',
+  '};',
+  '',
+  'export default function RootLayout({',
+  '  children,',
+  '}: Readonly<{',
+  '  children: React.ReactNode;',
+  '}>) {',
+  '  return (',
+  '    <html lang="en" suppressHydrationWarning>',
+  '      <body',
+  '        className={[',
+  '          geistSans.variable,',
+  '          geistMono.variable,',
+  '          "min-h-screen bg-white text-black antialiased dark:bg-neutral-950 dark:text-white",',
+  '        ].join(" ")}',
+  '      >',
+  '        <AppProviders>',
+  '          <main className="min-h-screen">{children}</main>',
+  '        </AppProviders>',
+  '      </body>',
+  '    </html>',
+  '  );',
+  '}',
+  '',
+].join("\n");
 
 async function main() {
   const projectRoot = path.resolve(__dirname, "..");
@@ -53,6 +105,12 @@ async function main() {
     await fsp.writeFile(pagePath, PLACEHOLDER_PAGE, "utf8");
   }
 
+  const layoutPath = path.join(projectRoot, "src/app/layout.tsx");
+  if (!fs.existsSync(layoutPath)) {
+    await fsp.mkdir(path.dirname(layoutPath), { recursive: true });
+    await fsp.writeFile(layoutPath, PLACEHOLDER_LAYOUT, "utf8");
+  }
+
   if (movedItems.length === 0) {
     console.log("No template files were moved. The project already looks reset.");
     return;
@@ -62,7 +120,7 @@ async function main() {
   movedItems.forEach((item) => console.log(` - ${item}`));
   console.log("");
   console.log(
-    "A placeholder home page has been generated in src/app/page.tsx. Customize it to get started.",
+    "Placeholder home and layout files have been generated in src/app. Customize them to get started.",
   );
 }
 
