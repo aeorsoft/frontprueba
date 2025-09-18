@@ -42,8 +42,11 @@ export const apiClient = {
   delete<T>(url: string, options?: RequestOptions) {
     return defaultClient.delete(resolveUrl(url), options).json<T>();
   },
-  extend(createOptions?: Options) {
-    return defaultClient.extend(createOptions);
+  extend(createOptions?: Options | ((parentOptions: Options) => Options)) {
+    if (typeof createOptions === "function") {
+      return defaultClient.extend(createOptions);
+    }
+    return defaultClient.extend(createOptions ?? {});
   },
 };
 
